@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Proposal for melt_o_lock | Jetweb Labs</title>
+    
+    <!-- 1. Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- 2. Fonts: Playfair Display (Elegant) & Inter (Clean) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <!-- 3. Custom CSS -->
+    <style>
+        /* --- Brand Variables --- */
+        :root {
+            --font-serif: 'Playfair Display', serif;
+            --font-sans: 'Inter', sans-serif;
+            
+            /* Brand Colors derived from your Instagram */
+            --color-warm-gold: #F59E0B; /* Sunflower Yellow */
+            --color-deep-rose: #BE185D; /* Wax Melt Pink/Red */
+            --color-soft-cream: #FFFBEB; /* Background */
+            --color-text-dark: #1F2937;
+            --color-text-gray: #4B5563;
+            --color-white: #FFFFFF;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--color-soft-cream);
+            color: var(--color-text-dark);
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4 {
+            font-family: var(--font-serif);
+        }
+
+        /* --- Proposal Sections --- */
+        .proposal-section {
+            padding: 5rem 1.5rem;
+            border-bottom: 1px solid #FDE68A;
+        }
+
+        /* --- Visual Comparison (Chaos vs Order) --- */
+        .comparison-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+            max-width: 1000px;
+            margin: 3rem auto;
+        }
+        @media (min-width: 768px) {
+            .comparison-container { grid-template-columns: 1fr 1fr; }
+        }
+
+        .state-card {
+            background: white;
+            border-radius: 1rem;
+            padding: 2rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            border: 1px solid #F3F4F6;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .chat-bubble {
+            background: #F3F4F6;
+            padding: 0.75rem;
+            border-radius: 1rem;
+            margin-bottom: 0.5rem;
+            font-size: 0.8rem;
+            width: fit-content;
+        }
+        .chat-bubble.right {
+            background: #FCD34D;
+            color: #78350F;
+            margin-left: auto;
+        }
+
+        /* --- Simulation Frame --- */
+        .sim-frame {
+            border: 8px solid #78350F;
+            border-radius: 1rem;
+            box-shadow: 0 25px 50px -12px rgba(120, 53, 15, 0.25);
+            background: white;
+            height: 800px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .sim-bar {
+            background: #FFF7ED;
+            padding: 0.75rem;
+            border-bottom: 1px solid #FED7AA;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .sim-url {
+            flex: 1;
+            background: white;
+            border: 1px solid #FED7AA;
+            border-radius: 0.5rem;
+            padding: 0.25rem 1rem;
+            font-size: 0.85rem;
+            color: #9A3412;
+            text-align: center;
+            font-family: monospace;
+        }
+
+        .sim-viewport {
+            flex: 1;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+            background-color: #FFF;
+            position: relative;
+        }
+
+        /* --- Simulation UI Styles --- */
+        .melt-nav {
+            position: sticky;
+            top: 0;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(5px);
+            z-index: 50;
+            border-bottom: 1px solid #FDE68A;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .melt-btn {
+            background-color: var(--color-warm-gold);
+            color: #78350F;
+            padding: 0.5rem 1.5rem;
+            border-radius: 9999px;
+            font-family: var(--font-sans);
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        .melt-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 6px -1px rgba(245, 158, 11, 0.3); }
+
+        .product-card {
+            border: 1px solid #F3F4F6;
+            border-radius: 0.75rem;
+            overflow: hidden;
+            transition: all 0.3s;
+            background: white;
+        }
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            border-color: var(--color-warm-gold);
+        }
+
+        /* --- Pricing Styles --- */
+        .pricing-card {
+            border: 1px solid #E5E7EB;
+            border-radius: 1rem;
+            padding: 2rem;
+            background: white;
+            transition: all 0.3s;
+        }
+        
+        .pricing-highlight {
+            border: 2px solid #F59E0B;
+            background: #FFFBEB;
+            transform: scale(1.05);
+            box-shadow: 0 20px 25px -5px rgba(245, 158, 11, 0.1);
+            position: relative;
+        }
+        
+        .highlight-badge {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #F59E0B;
+            color: #78350F;
+            padding: 0.5rem 1.5rem;
+            border-radius: 9999px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.2);
+            white-space: nowrap;
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- 
+    ========================================
+    SECTION 1: HERO
+    ========================================
+    -->
+    <section class="proposal-section bg-white">
+        <div class="max-w-4xl mx-auto text-center">
+            <div class="mb-4 flex justify-center">
+                <span class="bg-yellow-100 text-yellow-800 px-4 py-1 rounded-full text-sm font-semibold tracking-wide uppercase">Proposal for Melt-o-lock</span>
+            </div>
+            <h1 class="text-5xl md:text-6xl font-bold text-gray-900 mb-6 leading-tight">
+                Your scents are <span class="italic text-yellow-600">memories</span>.<br>
+                Your ordering process should be <span class="underline decoration-yellow-300 decoration-4">magic</span>.
+            </h1>
+            <p class="text-xl text-gray-600 max-w-2xl mx-auto leading-relaxed">
+                Hi there. We loved your Candle Bouquets and Sunflower Melts. But replying to "Price please?" DMs is stopping you from creating more art. Let's automate it.
+            </p>
+        </div>
+    </section>
+
+    <!-- 
+    ========================================
+    SECTION 2: THE PROBLEM (Chaos vs Order)
+    ========================================
+    -->
+    <section class="proposal-section">
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold mb-4">Why "DM to Order" Hurts Your Brand</h2>
+                <p class="text-gray-600">Manual orders create friction. Friction kills impulse buys.</p>
+            </div>
+
+            <div class="comparison-container">
+                <!-- Current State -->
+                <div class="state-card opacity-75">
+                    <h3 class="text-xl font-bold mb-6 text-gray-500 flex items-center gap-2">
+                        <span class="text-2xl">❌</span> The DM Chaos
+                    </h3>
+                    <div class="flex flex-col gap-2 h-64 overflow-hidden relative">
+                        <div class="chat-bubble">Price for the sunflower melt?</div>
+                        <div class="chat-bubble right">Hi! It's ₹399.</div>
+                        <div class="chat-bubble">Do you have it in Rose scent?</div>
+                        <div class="chat-bubble right">Yes, checking stock...</div>
+                        <div class="chat-bubble">Okay, how do I pay?</div>
+                        <div class="chat-bubble">...hello?</div>
+                        <div class="absolute inset-0 bg-gradient-to-t from-white to-transparent"></div>
+                        <div class="absolute bottom-4 left-0 right-0 text-center text-red-500 font-bold bg-red-50 p-2 rounded">
+                            Result: Lost sale due to delay.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Future State -->
+                <div class="state-card border-yellow-200 shadow-lg">
+                    <h3 class="text-xl font-bold mb-6 text-yellow-600 flex items-center gap-2">
+                        <span class="text-2xl">✅</span> The Scent Studio
+                    </h3>
+                    <div class="h-64 flex flex-col items-center justify-center gap-4">
+                        <div class="w-full bg-green-50 border border-green-100 p-4 rounded-lg flex items-center gap-4">
+                            <div class="bg-green-500 text-white rounded-full w-8 h-8 flex items-center justify-center">✓</div>
+                            <div>
+                                <div class="font-bold text-gray-800">New Order #9024</div>
+                                <div class="text-sm text-gray-600">Sunflower Jar + Rose Melts • Paid</div>
+                            </div>
+                            <div class="ml-auto font-bold text-green-700">₹899</div>
+                        </div>
+                        <p class="text-sm text-gray-500 text-center px-8">
+                            Customer chose scent, paid, and entered address. <br>You just have to pack it.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 
+    ========================================
+    SECTION 3: THE SIMULATION
+    ========================================
+    -->
+    <section class="proposal-section bg-white">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl md:text-4xl font-bold mb-6">Introducing: <span class="text-yellow-600">Melt-o-lock Digital</span></h2>
+                <p class="text-gray-600 max-w-2xl mx-auto mb-8">
+                    We built a high-fidelity simulation of your new store. <br><strong>Interact with it below.</strong> Try building a custom hamper.
+                </p>
+            </div>
+
+            <div class="sim-frame">
+                <div class="sim-bar">
+                    <div class="flex gap-2">
+                        <div class="w-3 h-3 rounded-full bg-red-400"></div>
+                        <div class="w-3 h-3 rounded-full bg-yellow-400"></div>
+                        <div class="w-3 h-3 rounded-full bg-green-400"></div>
+                    </div>
+                    <div class="sim-url">meltolock.in</div>
+                </div>
+                
+                <!-- SIMULATION VIEWPORT -->
+                <div id="sim-viewport" class="sim-viewport">
+                    <!-- Content injected via JS -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 
+    ========================================
+    SECTION 4: PRICING
+    ========================================
+    -->
+    <section class="proposal-section">
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold mb-4">The Investment</h2>
+                <p class="text-gray-600">Transparent pricing to help you scale.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-center">
+                <!-- Plan 1 -->
+                <div class="pricing-card">
+                    <h3 class="text-xl font-bold text-gray-800">Starter</h3>
+                    <div class="mt-4 mb-6">
+                        <div class="text-3xl font-bold text-gray-900">₹1,999</div>
+                    </div>
+                    <p class="text-sm text-gray-500 mb-6">Digital Catalog</p>
+                    <ul class="space-y-3 text-sm text-gray-600 mb-8">
+                        <li class="flex items-center gap-2">✓ 1-Page Product Gallery</li>
+                        <li class="flex items-center gap-2">✓ "Chat on WhatsApp" Button</li>
+                        <li class="flex items-center gap-2">✓ Social Media Links</li>
+                    </ul>
+                    <button onclick="alert('Great choice for starters!')" class="w-full py-3 border border-gray-300 rounded-lg hover:bg-gray-50 font-semibold">Select Starter</button>
+                </div>
+
+                <!-- Plan 2 (Highlight) -->
+                <div class="pricing-card pricing-highlight">
+                    <div class="highlight-badge">RECOMMENDED</div>
+                    <h3 class="text-2xl font-bold text-yellow-800">Pro Store</h3>
+                    <div class="mt-4 mb-6">
+                        <div class="text-3xl font-bold text-gray-900">₹9,999</div>
+                    </div>
+                    <p class="text-sm text-yellow-700 mb-6 font-medium">The Full Experience (Demo Above)</p>
+                    <ul class="space-y-3 text-sm text-gray-700 mb-8">
+                        <li class="flex items-center gap-2 font-bold text-yellow-700">✓ Everything in Simulation</li>
+                        <li class="flex items-center gap-2">✓ Automated Checkout & Payments</li>
+                        <li class="flex items-center gap-2">✓ Custom Hamper Builder</li>
+                        <li class="flex items-center gap-2">✓ Order Admin Dashboard</li>
+                        <li class="flex items-center gap-2">✓ Custom Domain (meltolock.in)</li>
+                    </ul>
+                    <button onclick="alert('Excellent! Let\'s build this.')" class="w-full py-4 bg-yellow-500 text-white rounded-lg hover:bg-yellow-600 font-bold shadow-lg">Get Pro Store</button>
+                </div>
+
+                <!-- Plan 3 -->
+                <div class="pricing-card">
+                    <h3 class="text-xl font-bold text-gray-800">Growth Partner</h3>
+                    <div class="mt-4 mb-6">
+                        <div class="text-3xl font-bold text-gray-900">₹19,999</div>
+                    </div>
+                    <p class="text-sm text-gray-500 mb-6">Store + Marketing</p>
+                    <ul class="space-y-3 text-sm text-gray-600 mb-8">
+                        <li class="flex items-center gap-2">✓ Everything in Pro</li>
+                        <li class="flex items-center gap-2">✓ Instagram Shop Integration</li>
+                        <li class="flex items-center gap-2">✓ Email Marketing Setup</li>
+                        <li class="flex items-center gap-2">✓ Monthly Strategy Call</li>
+                    </ul>
+                    <button onclick="alert('Let\'s grow big!')" class="w-full py-3 border border-gray-300 rounded-lg hover:bg-gray-50 font-semibold">Select Growth</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 
+    ========================================
+    SECTION 5: CTA
+    ========================================
+    -->
+    <section class="proposal-section text-center bg-gray-900 text-white">
+        <h2 class="text-3xl font-bold mb-6 font-serif">Ready to melt hearts (and automate sales)?</h2>
+        <p class="text-gray-400 mb-8">Let's get your digital store live before the next gifting season.</p>
+        <a href="#" class="inline-block bg-yellow-500 text-yellow-900 px-8 py-4 rounded-full font-bold text-lg hover:bg-yellow-400 transition-all shadow-lg">Book 15-Min Call</a>
+    </section>
+
+    <!-- 
+    ========================================
+    JAVASCRIPT: SIMULATION LOGIC
+    ========================================
+    -->
+    <script>
+        // --- Data & State ---
+        const products = [
+            { id: 1, name: "Sunflower Wax Melt", price: 399, category: "melts", img: "https://placehold.co/300x300/F59E0B/ffffff?text=Sunflower+Melt" },
+            { id: 2, name: "Rose Bouquet Candle", price: 1299, category: "candles", img: "https://placehold.co/300x300/BE185D/ffffff?text=Rose+Bouquet" },
+            { id: 3, name: "Jar of Hearts (Red)", price: 599, category: "melts", img: "https://placehold.co/300x300/991B1B/ffffff?text=Jar+of+Hearts" },
+            { id: 4, name: "Lavender Bliss Jar", price: 699, category: "candles", img: "https://placehold.co/300x300/7C3AED/ffffff?text=Lavender+Jar" },
+        ];
+
+        const state = {
+            view: 'home', // home, custom, cart, success
+            cart: [],
+            customOrder: {
+                scent: '',
+                shape: '',
+                color: ''
+            }
+        };
+
+        // --- Core Functions ---
+        
+        function formatPrice(p) { return '₹' + p.toLocaleString('en-IN'); }
+
+        function addToCart(product) {
+            state.cart.push(product);
+            render();
+            // Visual feedback
+            const btn = document.getElementById(`btn-${product.id}`);
+            if(btn) {
+                const originalText = btn.innerText;
+                btn.innerText = "Added!";
+                btn.classList.add('bg-green-600', 'text-white');
+                setTimeout(() => {
+                    btn.innerText = "Add +";
+                    btn.classList.remove('bg-green-600', 'text-white');
+                }, 1000);
+            }
+        }
+
+        function navigate(view) {
+            state.view = view;
+            render();
+        }
+
+        function submitCustomOrder() {
+            // Validate
+            const scent = document.getElementById('c-scent').value;
+            const shape = document.getElementById('c-shape').value;
+            
+            if(!scent || !shape) {
+                alert("Please select scent and shape.");
+                return;
+            }
+
+            // Add simulated custom item to cart
+            state.cart.push({
+                id: 999,
+                name: `Custom ${shape} (${scent})`,
+                price: 899, // base price simulation
+                category: 'custom',
+                img: 'https://placehold.co/100x100/F59E0B/ffffff?text=Custom'
+            });
+            
+            navigate('cart');
+        }
+
+        function checkout() {
+            if(state.cart.length === 0) {
+                alert("Cart is empty!");
+                return;
+            }
+            state.cart = []; // Clear cart
+            state.view = 'success';
+            render();
+        }
+
+        // --- Rendering Logic ---
+
+        function render() {
+            const viewport = document.getElementById('sim-viewport');
+            const cartCount = state.cart.length;
+            
+            // 1. Navbar (Always visible)
+            let navHTML = `
+                <nav class="melt-nav">
+                    <div class="font-serif text-2xl font-bold text-yellow-700 cursor-pointer" onclick="navigate('home')">Melt-o-lock</div>
+                    <div class="flex gap-4 items-center">
+                        <span class="text-sm font-medium cursor-pointer hover:text-yellow-600" onclick="navigate('home')">Shop</span>
+                        <span class="text-sm font-medium cursor-pointer hover:text-yellow-600" onclick="navigate('custom')">Custom Hamper</span>
+                        <button class="melt-btn flex items-center gap-2" onclick="navigate('cart')">
+                            <span>Cart</span>
+                            <span class="bg-white text-yellow-700 text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold">${cartCount}</span>
+                        </button>
+                    </div>
+                </nav>
+            `;
+
+            // 2. View Content
+            let contentHTML = '';
+
+            if (state.view === 'home') {
+                contentHTML = `
+                    <div class="relative h-80 bg-gray-100 flex items-center justify-center text-center px-4 bg-[url('https://placehold.co/1200x500/fffbeb/f59e0b?text=Capture+Fragrance+Forever')] bg-cover bg-center">
+                        <div class="bg-white/90 p-8 rounded-xl backdrop-blur-sm shadow-lg max-w-md">
+                            <h1 class="text-3xl font-serif font-bold text-gray-800 mb-2">Melt & Lock the Moment</h1>
+                            <p class="text-gray-600 mb-6">Handcrafted wax melts and candle bouquets.</p>
+                            <button class="bg-yellow-600 text-white px-8 py-3 rounded-full text-sm font-bold hover:bg-yellow-700 transition" onclick="document.getElementById('shop-grid').scrollIntoView({behavior: 'smooth'})">Shop Now</button>
+                        </div>
+                    </div>
+                    
+                    <div id="shop-grid" class="p-8 max-w-5xl mx-auto">
+                        <h2 class="text-2xl font-serif font-bold mb-8 text-center text-gray-800">Bestsellers</h2>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 gap-8">
+                            ${products.map(p => `
+                                <div class="product-card flex flex-col h-full">
+                                    <img src="${p.img}" class="w-full h-56 object-cover" alt="${p.name}">
+                                    <div class="p-6 flex flex-col flex-grow">
+                                        <div class="flex justify-between items-start mb-2">
+                                            <h3 class="font-serif font-bold text-gray-800 text-xl">${p.name}</h3>
+                                            <span class="bg-yellow-100 text-yellow-800 text-xs font-bold px-2 py-1 rounded uppercase tracking-wide">${p.category}</span>
+                                        </div>
+                                        <div class="mt-auto flex justify-between items-center pt-4">
+                                            <span class="text-2xl font-bold text-gray-900">${formatPrice(p.price)}</span>
+                                            <button id="btn-${p.id}" class="border-2 border-yellow-500 text-yellow-700 hover:bg-yellow-50 px-6 py-2 rounded-full text-sm font-bold transition-colors" onclick='addToCart(${JSON.stringify(p)})'>Add +</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            } 
+            else if (state.view === 'custom') {
+                contentHTML = `
+                    <div class="p-8 max-w-2xl mx-auto">
+                        <h2 class="text-3xl font-serif font-bold mb-2 text-center">Build Your Scent Hamper</h2>
+                        <p class="text-center text-gray-500 mb-10">Customize your perfect gift box.</p>
+                        
+                        <div class="bg-white p-8 rounded-2xl shadow-lg border border-yellow-100">
+                            <div class="grid gap-8">
+                                <div>
+                                    <label class="block text-sm font-bold text-gray-700 mb-3">1. Choose Your Scent</label>
+                                    <select id="c-scent" class="w-full border-gray-200 bg-gray-50 p-4 rounded-lg focus:ring-2 focus:ring-yellow-500 outline-none transition">
+                                        <option value="">Select scent...</option>
+                                        <option value="Vanilla Bean">Vanilla Bean</option>
+                                        <option value="Fresh Rose">Fresh Rose</option>
+                                        <option value="Lavender Fields">Lavender Fields</option>
+                                        <option value="Coffee Morning">Coffee Morning</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-bold text-gray-700 mb-3">2. Choose Melt Shape</label>
+                                    <select id="c-shape" class="w-full border-gray-200 bg-gray-50 p-4 rounded-lg focus:ring-2 focus:ring-yellow-500 outline-none transition">
+                                        <option value="">Select shape...</option>
+                                        <option value="Sunflower">Sunflower</option>
+                                        <option value="Hearts">Hearts</option>
+                                        <option value="Stars">Stars</option>
+                                        <option value="Assorted Flowers">Assorted Flowers</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-bold text-gray-700 mb-3">3. Gift Note (Optional)</label>
+                                    <textarea class="w-full border-gray-200 bg-gray-50 p-4 rounded-lg h-32 resize-none" placeholder="Enter your message here..."></textarea>
+                                </div>
+                                
+                                <div class="bg-yellow-50 p-4 rounded-lg text-sm text-yellow-800 flex justify-between items-center">
+                                    <span>Hamper Base Price:</span>
+                                    <span class="font-bold text-lg">₹899</span>
+                                </div>
+                                <button onclick="submitCustomOrder()" class="w-full bg-yellow-600 text-white font-bold py-4 rounded-lg hover:bg-yellow-700 shadow-lg transition">Add Hamper to Cart</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            else if (state.view === 'cart') {
+                const total = state.cart.reduce((sum, item) => sum + item.price, 0);
+                
+                contentHTML = `
+                    <div class="p-8 max-w-2xl mx-auto">
+                        <h2 class="text-2xl font-serif font-bold mb-8">Your Cart</h2>
+                        ${state.cart.length === 0 ? `
+                            <div class="text-center py-16 bg-white rounded-xl border border-dashed border-gray-300">
+                                <div class="text-4xl mb-4">🕯️</div>
+                                <p class="text-gray-500 mb-6">Your cart is empty.</p>
+                                <button class="text-yellow-700 font-bold hover:underline" onclick="navigate('home')">Browse Scents</button>
+                            </div>
+                        ` : `
+                            <div class="bg-white rounded-xl shadow-sm overflow-hidden mb-8 border border-gray-100">
+                                ${state.cart.map((item, index) => `
+                                    <div class="flex items-center gap-6 p-6 border-b border-gray-100 last:border-0">
+                                        <img src="${item.img}" class="w-20 h-20 rounded-lg object-cover bg-gray-50">
+                                        <div class="flex-1">
+                                            <div class="font-bold text-gray-800 text-lg">${item.name}</div>
+                                            <div class="text-sm text-gray-500 capitalize">${item.category}</div>
+                                        </div>
+                                        <div class="font-bold text-gray-900 text-lg">${formatPrice(item.price)}</div>
+                                    </div>
+                                `).join('')}
+                                <div class="p-6 bg-gray-50 flex justify-between items-center">
+                                    <span class="font-bold text-xl text-gray-700">Total</span>
+                                    <span class="font-bold text-3xl text-yellow-700">${formatPrice(total)}</span>
+                                </div>
+                            </div>
+                            <button onclick="checkout()" class="w-full bg-gray-900 text-white font-bold py-4 rounded-lg hover:bg-black shadow-xl transition">Proceed to Checkout</button>
+                        `}
+                    </div>
+                `;
+            }
+            else if (state.view === 'success') {
+                contentHTML = `
+                    <div class="flex flex-col items-center justify-center h-full p-8 text-center bg-white">
+                        <div class="w-24 h-24 bg-green-100 rounded-full flex items-center justify-center text-4xl mb-6 animate-bounce">✨</div>
+                        <h2 class="text-3xl font-serif font-bold text-gray-800 mb-4">Order Confirmed!</h2>
+                        <p class="text-gray-600 max-w-md mb-8 text-lg">Thank you, Melt-o-lock! In a real store, your customer would receive an instant confirmation email and WhatsApp update right now.</p>
+                        <button onclick="navigate('home')" class="bg-yellow-600 text-white px-8 py-3 rounded-full font-bold hover:bg-yellow-700">Back to Shop</button>
+                    </div>
+                `;
+            }
+
+            viewport.innerHTML = navHTML + contentHTML;
+        }
+
+        // Init
+        render();
+
+    </script>
+</body>
+</html>
